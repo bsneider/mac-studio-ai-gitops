@@ -1,0 +1,42 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: mnist-training
+  namespace: ml-training
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: trainer
+        image: python:3.11-slim
+        command:
+        - /bin/bash
+        - -c
+        - |
+          pip install mlx numpy mlflow
+          python -c "
+          import mlflow
+          import time
+
+          mlflow.set_tracking_uri('http://mlflow.mlflow.svc.cluster.local:5000')
+          mlflow.set_experiment('mnist-mlx')
+
+          with mlflow.start_run():
+              mlflow.log_param('framework', 'mlx')
+              for epoch in range(5):
+                  loss = 1.0 / (epoch + 1)
+                  accuracy = 0.7 + (epoch * 0.05)
+                  mlflow.log_metric('loss', loss, step=epoch)
+                  mlflow.log_metric('accuracy', accuracy, step=epoch)
+                  print(f'Epoch {epoch}: loss={loss:.4f}, accuracy={accuracy:.4f}')
+                  time.sleep(2)
+              print('Training complete!')
+          "
+        env:
+        - name: MLFLOW_TRACKING_URI
+          value: "http://mlflow.mlflow.svc.cluster.local:5000"
+        resources:
+          limits:
+            memory: "4Gi"
+            cpu: "2"

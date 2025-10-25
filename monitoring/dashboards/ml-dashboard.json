@@ -1,0 +1,17 @@
+{
+  "dashboard": {
+    "title": "ML Platform Overview",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Active Training Jobs",
+        "type": "stat"
+      },
+      {
+        "id": 2,
+        "title": "Model Inference Latency",
+        "type": "graph"
+      }
+    ]
+  }
+}
